@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f1">
+<title>Regry</title>
+<style>
+:root{
+  --paper:#f3f5f1; --ink:#1b2420; --muted:#6b776f; --line:#d8ded8;
+  --green:#2f9e5b; --red:#d9503f; --gray:#b9c1ba;
+  --serif:"Noto Serif",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Roboto","Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--paper:#161b18; --ink:#e8ece8; --muted:#92a095; --line:#2b342f; --gray:#4a554d;}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px calc(env(safe-area-inset-bottom,0px) + 40px)}
+header{display:flex;align-items:flex-start;justify-content:space-between}
+h1{font-family:var(--serif);font-size:30px;margin:0;letter-spacing:.5px}
+.date{color:var(--muted);font-size:14px;margin-top:2px}
+.iconbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:20px;min-width:44px;height:44px;padding:0 14px;font-size:18px}
+.score{display:flex;align-items:baseline;gap:10px;margin:26px 0 8px}
+.score b{font-family:var(--serif);font-size:64px;line-height:1;font-weight:700}
+.score span{color:var(--muted);font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .3s}
+.list{margin-top:18px;border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:14px;width:100%;padding:15px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:17px;text-align:left}
+.box{flex:none;width:30px;height:30px;border:2px solid var(--gray);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;color:transparent;transition:all .15s}
+.item.on .box{background:var(--green);border-color:var(--green);color:#fff}
+.item.on .nm{color:var(--muted);text-decoration:line-through}
+.empty{color:var(--muted);padding:22px 2px;font-size:15px}
+h2{font-family:var(--serif);font-size:21px;margin:0}
+section{margin-top:40px}
+.ghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.mood{font-size:28px;display:flex;align-items:center;gap:8px}
+.mood small{font-family:var(--sans);font-size:14px;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:15px}
+.nav button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;width:34px;height:34px;font-size:16px}
+.nav button:disabled{opacity:.3}
+svg{width:100%;height:auto;display:block}
+.years{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.year{border:2px solid var(--gray);background:transparent;color:var(--ink);border-radius:14px;padding:10px 18px;font-family:var(--serif);font-size:20px;text-align:center}
+.year small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted)}
+.year.g{border-color:var(--green)} .year.r{border-color:var(--red)}
+.yhead{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.yscore{font-family:var(--serif);font-size:20px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border:2px solid var(--gray);border-radius:14px;padding:16px 6px;text-align:center;font-size:16px;background:transparent}
+.tile small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.tile.g{border-color:var(--green);background:rgba(47,158,91,.18)}
+.tile.r{border-color:var(--red);background:rgba(217,80,63,.16)}
+.closebtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:18px;padding:9px 16px;font-size:15px}
+.edit h3{font-family:var(--serif);font-size:18px;margin:22px 0 8px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input[type=text],input[type=time],textarea{flex:1;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0}
+textarea{width:100%;min-height:110px;font-family:ui-monospace,monospace;font-size:12px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:12px;padding:0 16px;font-size:15px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.warn{background:var(--red);border-color:var(--red);color:#fff}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+.foot{margin-top:56px;text-align:center}
+.foot a{color:var(--muted);font-size:14px;text-decoration:underline;padding:10px;display:inline-block}
+.exp{margin-top:10px}
+.exp .row{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+var KEY='regry.v1';
+var GOOD=0.6; // a month/day at or above 60% counts as "good"
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function pad(n){return String(n).padStart(2,'0');}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+
+var S=load();
+if(!S){
+  S={params:[{id:uid(),name:'Drink water'},{id:uid(),name:'Exercise'},{id:uid(),name:'Read 20 minutes'},{id:uid(),name:'Sleep before midnight'}],
+     reset:'02:00',days:{},start:null};
+  S.start=todayKey();
+  save();
+}
+var ui={editing:false,gm:null,year:null,exportOpen:false,confirmDel:null};
+var lastKey=null;
+
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.params)&&s.days)return s;}catch(e){}
+  return null;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+// A "day" starts at the reset time (default 02:00), not at midnight.
+function resetMins(){var p=(S&&S.reset?S.reset:'02:00').split(':');return (+p[0])*60+(+p[1]||0);}
+function todayDate(){var d=new Date();d.setMinutes(d.getMinutes()-resetMins());return d;}
+function todayKey(){return ymd(todayDate());}
+
+// Make sure today's record exists and matches the current parameter list.
+function sync(){
+  var k=todayKey();
+  if(!S.start)S.start=k;
+  var r=S.days[k];
+  if(!r){r=S.days[k]={ids:[],t:0};}
+  r.ids=r.ids.filter(function(id){return S.params.some(function(p){return p.id===id;});});
+  r.t=S.params.length;
+  return k;
+}
+
+function dayScore(key,today){
+  var r=S.days[key];
+  if(r)return r.t>0?r.ids.length/r.t:0;
+  if(key>=S.start&&key<=today)return 0; // a tracked day with nothing checked
+  return null;
+}
+function monthScore(y,m,today){
+  var dim=new Date(y,m+1,0).getDate(),sum=0,n=0;
+  for(var d=1;d<=dim;d++){
+    var s=dayScore(y+'-'+pad(m+1)+'-'+pad(d),today);
+    if(s!==null){sum+=s;n++;}
+  }
+  return n?sum/n:null;
+}
+function yearScore(y,today){
+  var sum=0,n=0;
+  for(var m=0;m<12;m++){var s=monthScore(y,m,today);if(s!==null){sum+=s;n++;}}
+  return n?sum/n:null;
+}
+function color(p){return 'hsl('+Math.round(p*125)+',62%,44%)';}
+function pc(p){return Math.round(p*100)+'%';}
+
+function render(){
+  var tk=sync(); lastKey=tk; save();
+  var r=S.days[tk],n=S.params.length,d=r.ids.length,p=n?d/n:0;
+  var td=todayDate();
+  var h='<header><div><h1>Regry</h1><div class="date">'+td.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div></div>'
+    +'<button class="iconbtn" aria-label="'+(ui.editing?'Done':'Edit')+'" onclick="Regry.toggleEdit()">'+(ui.editing?'Done':'&#9998;')+'</button></header>';
+
+  h+='<div class="score"><b style="color:'+color(p)+'">'+d+'/'+n+'</b><span>done today</span></div>'
+    +'<div class="bar"><i style="width:'+(p*100)+'%;background:'+color(p)+'"></i></div>';
+
+  if(ui.editing){h+=editPanel();}
+  else{
+    h+='<div class="list">';
+    if(!n)h+='<div class="empty">No parameters yet. Tap the pencil to add some.</div>';
+    S.params.forEach(function(pr){
+      var on=r.ids.indexOf(pr.id)>-1;
+      h+='<button class="item'+(on?' on':'')+'" onclick="Regry.toggle(\''+pr.id+'\')"><span class="box">&#10003;</span><span class="nm">'+esc(pr.name)+'</span></button>';
+    });
+    h+='</div>';
+  }
+
+  h+=graphSection(tk);
+  h+=calendarSection(tk);
+
+  h+='<div class="foot"><a href="#" onclick="Regry.toggleExport();return false">Export / import data</a></div>';
+  if(ui.exportOpen){
+    h+='<div class="exp"><p class="hint">Copy this text and keep it somewhere safe. On a new device, paste it below and tap Import.</p>'
+     +'<textarea id="ex" readonly onclick="this.select()">'+esc(JSON.stringify(S))+'</textarea>'
+     +'<div class="row"><button class="btn" onclick="Regry.copy()">Copy</button></div>'
+     +'<textarea id="im" placeholder="Paste exported data here"></textarea>'
+     +'<div class="row"><button class="btn warn" onclick="Regry.imp()">Import (replaces current data)</button></div></div>';
+  }
+  document.getElementById('app').innerHTML=h;
+}
+
+function editPanel(){
+  var h='<div class="edit"><h3>Parameters</h3>';
+  S.params.forEach(function(pr){
+    h+='<div class="row"><input type="text" value="'+esc(pr.name)+'" onchange="Regry.rename(\''+pr.id+'\',this.value)">'
+      +'<button class="btn '+(ui.confirmDel===pr.id?'warn':'ghost')+'" onclick="Regry.del(\''+pr.id+'\')">'+(ui.confirmDel===pr.id?'Sure?':'Remove')+'</button></div>';
+  });
+  h+='<div class="row"><input type="text" id="newp" placeholder="New parameter" onkeydown="if(event.key===\'Enter\')Regry.add()"><button class="btn" onclick="Regry.add()">Add</button></div>'
+    +'<h3>Daily reset time</h3><div class="row"><input type="time" value="'+esc(S.reset)+'" onchange="Regry.setReset(this.value)"></div>'
+    +'<p class="hint">Checkmarks clear and a new day begins at this time. Past days keep their scores.</p></div>';
+  return h;
+}
+
+function graphSection(tk){
+  var t=tk.split('-'),cy=+t[0],cm=+t[1]-1;
+  var s=S.start.split('-'),sy=+s[0],sm=+s[1]-1;
+  var g=ui.gm||{y:cy,m:cm};
+  var dim=new Date(g.y,g.m+1,0).getDate();
+  var atMin=(g.y*12+g.m)<=(sy*12+sm), atMax=(g.y*12+g.m)>=(cy*12+cm);
+  var ms=monthScore(g.y,g.m,tk);
+  var emoji=ms===null?'&#128528;':(ms>=GOOD?'&#128512;':'&#128546;');
+
+  var W=340,H=210,pl=34,pr=10,pt=12,pb=26;
+  function X(day){return pl+(dim>1?(day-1)/(dim-1):0)*(W-pl-pr);}
+  function Y(v){return pt+(1-v)*(H-pt-pb);}
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Daily scores">';
+  [0,.5,1].forEach(function(v){
+    svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/>'
+      +'<text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+Math.round(v*100)+'</text>';
+  });
+  svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(GOOD)+'" y2="'+Y(GOOD)+'" stroke="var(--green)" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>';
+  var labels=[1,5,10,15,20,25,dim];
+  labels.forEach(function(dn,i){
+    if(i===labels.length-1&&dim-labels[labels.length-2]<3)return;
+    svg+='<text x="'+X(dn)+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--muted)">'+dn+'</text>';
+  });
+  var pts=[];
+  for(var d=1;d<=dim;d++){
+    var sc=dayScore(g.y+'-'+pad(g.m+1)+'-'+pad(d),tk);
+    if(sc!==null)pts.push({d:d,s:sc});
+  }
+  for(var i=1;i<pts.length;i++){
+    var a=pts[i-1],b=pts[i];
+    svg+='<line x1="'+X(a.d)+'" y1="'+Y(a.s)+'" x2="'+X(b.d)+'" y2="'+Y(b.s)+'" stroke="'+color((a.s+b.s)/2)+'" stroke-width="3" stroke-linecap="round"/>';
+  }
+  pts.forEach(function(q,i){
+    svg+='<circle cx="'+X(q.d)+'" cy="'+Y(q.s)+'" r="'+(i===pts.length-1?5:3.2)+'" fill="'+color(q.s)+'"/>';
+  });
+  if(!pts.length)svg+='<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="13" fill="var(--muted)">No data for this month</text>';
+  svg+='</svg>';
+
+  return '<section><div class="ghead"><h2>'+MONTHS[g.m]+' '+g.y+'</h2>'
+    +'<div class="mood">'+emoji+(ms!==null?'<small>'+pc(ms)+'</small>':'')+'</div></div>'
+    +svg
+    +'<div class="nav" style="justify-content:center;margin-top:8px">'
+    +'<button '+(atMin?'disabled':'')+' onclick="Regry.gm(-1)" aria-label="Previous month">&#8249;</button>'
+    +'<span>Month</span>'
+    +'<button '+(atMax?'disabled':'')+' onclick="Regry.gm(1)" aria-label="Next month">&#8250;</button></div></section>';
+}
+
+function calendarSection(tk){
+  var cy=+tk.split('-')[0],sy=+S.start.split('-')[0];
+  var h='<section><h2 style="margin-bottom:12px">Years</h2>';
+  if(ui.year===null){
+    h+='<div class="years">';
+    for(var y=sy;y<=cy;y++){
+      var ys=yearScore(y,tk);
+      h+='<button class="year '+(ys===null?'':(ys>=GOOD?'g':'r'))+'" onclick="Regry.year('+y+')">'+y+'<small>'+(ys===null?'&ndash;':pc(ys))+'</small></button>';
+    }
+    h+='</div>';
+  }else{
+    var y2=ui.year,ys2=yearScore(y2,tk);
+    h+='<div class="yhead"><span class="yscore">'+y2+(ys2!==null?' &middot; <span style="color:'+color(ys2)+'">'+pc(ys2)+'</span>':'')+'</span>'
+      +'<button class="closebtn" onclick="Regry.year(null)">Close</button></div><div class="months">';
+    for(var m=0;m<12;m++){
+      var ms=monthScore(y2,m,tk);
+      h+='<div class="tile '+(ms===null?'':(ms>=GOOD?'g':'r'))+'">'+MONTHS[m]+'<small>'+(ms===null?'&ndash;':pc(ms))+'</small></div>';
+    }
+    h+='</div>';
+  }
+  return h+'</section>';
+}
+
+window.Regry={
+  toggle:function(id){
+    var r=S.days[sync()],i=r.ids.indexOf(id);
+    if(i>-1)r.ids.splice(i,1);else r.ids.push(id);
+    save();render();
+  },
+  toggleEdit:function(){ui.editing=!ui.editing;ui.confirmDel=null;render();},
+  add:function(){
+    var el=document.getElementById('newp'),v=el.value.trim();
+    if(!v)return;
+    S.params.push({id:uid(),name:v});render();
+    setTimeout(function(){var e=document.getElementById('newp');if(e)e.focus();},0);
+  },
+  rename:function(id,v){
+    v=v.trim();if(!v)return render();
+    S.params.forEach(function(p){if(p.id===id)p.name=v;});save();render();
+  },
+  del:function(id){
+    if(ui.confirmDel!==id){ui.confirmDel=id;return render();}
+    S.params=S.params.filter(function(p){return p.id!==id;});ui.confirmDel=null;render();
+  },
+  setReset:function(v){if(!v)return;S.reset=v;render();},
+  gm:function(dir){
+    var tk=todayKey().split('-'),g=ui.gm||{y:+tk[0],m:+tk[1]-1};
+    var idx=g.y*12+g.m+dir;ui.gm={y:Math.floor(idx/12),m:idx%12};render();
+  },
+  year:function(y){ui.year=y;render();},
+  toggleExport:function(){ui.exportOpen=!ui.exportOpen;render();if(ui.exportOpen)window.scrollTo(0,document.body.scrollHeight);},
+  copy:function(){
+    var ta=document.getElementById('ex');ta.select();
+    try{if(navigator.clipboard)navigator.clipboard.writeText(ta.value);else document.execCommand('copy');}catch(e){try{document.execCommand('copy');}catch(e2){}}
+  },
+  imp:function(){
+    var txt=document.getElementById('im').value.trim();
+    try{
+      var o=JSON.parse(txt);
+      if(!o||!Array.isArray(o.params)||typeof o.days!=='object'||!o.start)throw new Error('bad');
+      if(!window.confirm('Replace all current data with the imported data?'))return;
+      S=o;if(!S.reset)S.reset='02:00';save();ui.exportOpen=false;render();
+    }catch(e){window.alert('That text is not valid Regry data.');}
+  }
+};
+
+render();
+// Roll over to a new day when the reset time passes.
+setInterval(function(){if(todayKey()!==lastKey&&!ui.editing)render();},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&todayKey()!==lastKey&&!ui.editing)render();});
+})();
+</script>
+</body>
+</html>
